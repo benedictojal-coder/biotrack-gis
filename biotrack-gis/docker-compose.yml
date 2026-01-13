@@ -1,0 +1,27 @@
+services:
+  # The PostGIS Database
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: biotrack_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: biotrack_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Your Node.js Backend
+  api:
+    build: ./backend
+    container_name: biotrack_api
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgres://admin:password123@db:5432/biotrack_db
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
